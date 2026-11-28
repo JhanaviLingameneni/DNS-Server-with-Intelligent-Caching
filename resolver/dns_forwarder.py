@@ -1,5 +1,6 @@
 
 import socket
+import threading
 
 import dns.flags
 import dns.message
@@ -8,6 +9,7 @@ import dns.rdataclass
 import dns.rdatatype
 
 from resolver.dns_cache import DNSCache
+from resolver.request_coalescer import RequestCoalescer
 
 
 class DNSResolver:
@@ -16,11 +18,20 @@ class DNSResolver:
         upstream_host="8.8.8.8",
         upstream_port=53,
         timeout=2.0,
+        coalesce=True,
     ):
         self.upstream_host = upstream_host
         self.upstream_port = upstream_port
         self.timeout = timeout
         self.cache = DNSCache()
+
+        # Member 1: request coalescing (cache stampede prevention).
+        self.coalesce = coalesce
+        # Followers wait a little longer than one upstream timeout so the
+        # leader always finishes (success or failure) before they give up.
+        self.coalescer = RequestCoalescer(wait_timeout=timeout + 1.0)
+        self._upstream_queries = 0
+        self._counter_lock = threading.Lock()
 
     def resolve(self, query: bytes) -> bytes:
         """Resolve a DNS query using the cache or upstream DNS server."""
@@ -63,6 +74,28 @@ class DNSResolver:
 
         if cached_response is not None:
             return cached_response
+
+        if not self.coalesce:
+            return self._fetch_upstream(query, request, key)
+
+        # Member 1: only one concurrent miss per key goes upstream.
+        response, is_leader = self.coalescer.run(
+            key,
+            lambda: self._fetch_upstream(query, request, key),
+        )
+
+        if is_leader:
+            return response
+
+        # Followers reuse the leader's answer, rewritten with their own
+        # transaction ID and question section.
+        return self._rewrite_for_request(response, request)
+
+    def _fetch_upstream(self, query, request, key):
+        """Send the query upstream, validate the reply and cache it."""
+
+        with self._counter_lock:
+            self._upstream_queries += 1
 
         # Forward the query to the upstream DNS server.
         try:
@@ -112,6 +145,20 @@ class DNSResolver:
 
         return response
 
+    @staticmethod
+    def _rewrite_for_request(response_bytes, request):
+        """Give a shared upstream response this client's ID and question."""
+
+        response = dns.message.from_wire(response_bytes)
+        response.id = request.id
+        # Keep the client's exact question (e.g. its letter case).
+        response.question = list(request.question)
+        return response.to_wire()
+
     def stats(self):
-        """Return cache statistics."""
-        return self.cache.stats()
+        """Return cache, upstream and coalescing statistics."""
+        stats = self.cache.stats()
+        with self._counter_lock:
+            stats["upstream_queries"] = self._upstream_queries
+        stats.update(self.coalescer.stats())
+        return stats

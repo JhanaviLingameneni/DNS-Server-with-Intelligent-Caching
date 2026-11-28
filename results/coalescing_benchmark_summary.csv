@@ -1,0 +1,5 @@
+coalescing,server_workers,trials,concurrent_clients,upstream_delay_ms,avg_upstream_requests,avg_success_rate_pct,avg_latency_ms,avg_p95_latency_ms
+off,8,5,100,200,8,100.0,238.35,252.62
+on,8,5,100,200,1,100.0,237.34,255.1
+off,100,5,100,200,100,100.0,261.82,285.78
+on,100,5,100,200,1,100.0,244.52,268.17
