@@ -1,0 +1,312 @@
+commit 127dfb4d77e05d525a6a6bcb8fd89ba6858aa796
+Author:     sadhvi koli <sadhvikoli@sadhvis-MacBook-Air.local>
+AuthorDate: 2026-11-29 13:33:54 -0500
+Commit:     sadhvi koli <sadhvikoli@sadhvis-MacBook-Air.local>
+CommitDate: 2026-11-29 13:33:54 -0500
+
+    Add final consolidated project report
+
+commit 7300a603ce1b32a132c366c973f6211e14ae481d
+Author:     sadhvi koli <sadhvikoli@sadhvis-MacBook-Air.local>
+AuthorDate: 2026-11-29 12:54:23 -0500
+Commit:     sadhvi koli <sadhvikoli@sadhvis-MacBook-Air.local>
+CommitDate: 2026-11-29 12:54:23 -0500
+
+    Normalize benchmark CSV line endings and Git attributes
+
+commit 83e15a7606ab1501175e614d7e4924af4367d2c8
+Merge: bf3af9d ce3d6bb
+Author:     sadhvi koli <sadhvikoli@sadhvis-MacBook-Air.local>
+AuthorDate: 2026-11-29 12:53:46 -0500
+Commit:     sadhvi koli <sadhvikoli@sadhvis-MacBook-Air.local>
+CommitDate: 2026-11-29 12:53:46 -0500
+
+    Integrate request coalescing with LRU caching and intelligent prefetching
+
+commit bf3af9dec4347c5e8031691cbd4f63cb0af3b541
+Author:     sadhvi koli <sadhvikoli@sadhvis-MacBook-Air.local>
+AuthorDate: 2026-11-29 12:39:45 -0500
+Commit:     sadhvi koli <sadhvikoli@sadhvis-MacBook-Air.local>
+CommitDate: 2026-11-29 12:39:45 -0500
+
+    Add automatically generated Sphinx code documentation and fix graph import side effects
+
+commit 2ff5beec9b25a1a5442f1162d91442146ebc0f1d
+Author:     sadhvi koli <sadhvikoli@sadhvis-MacBook-Air.local>
+AuthorDate: 2026-11-29 12:32:25 -0500
+Commit:     sadhvi koli <sadhvikoli@sadhvis-MacBook-Air.local>
+CommitDate: 2026-11-29 12:32:25 -0500
+
+    Finalize project README and pin tested dependencies
+
+commit f84f50d86eb4de246dc483df8ba4e5666f655e2f
+Author:     sadhvi koli <sadhvikoli@sadhvis-MacBook-Air.local>
+AuthorDate: 2026-11-29 12:22:20 -0500
+Commit:     sadhvi koli <sadhvikoli@sadhvis-MacBook-Air.local>
+CommitDate: 2026-11-29 12:22:20 -0500
+
+    Add final Member 3 contribution report with prefetch evaluation
+
+commit 114d0ac96a5f55215ff423505fa9f22bfe3b3f62
+Author:     sadhvi koli <sadhvikoli@sadhvis-MacBook-Air.local>
+AuthorDate: 2026-11-29 12:22:13 -0500
+Commit:     sadhvi koli <sadhvikoli@sadhvis-MacBook-Air.local>
+CommitDate: 2026-11-29 12:22:13 -0500
+
+    Add prefetch performance benchmarks and experimental results
+
+commit 4aa849bdd95125a2adaaaea43536b863016c31dd
+Author:     sadhvi koli <sadhvikoli@sadhvis-MacBook-Air.local>
+AuthorDate: 2026-11-29 12:22:00 -0500
+Commit:     sadhvi koli <sadhvikoli@sadhvis-MacBook-Air.local>
+CommitDate: 2026-11-29 12:22:00 -0500
+
+    Add 13 tests for intelligent prefetching and concurrency safety
+
+commit 2ad46d201ddd2921b869df9f7faa2d63559be108
+Author:     sadhvi koli <sadhvikoli@sadhvis-MacBook-Air.local>
+AuthorDate: 2026-11-29 12:21:50 -0500
+Commit:     sadhvi koli <sadhvikoli@sadhvis-MacBook-Air.local>
+CommitDate: 2026-11-29 12:21:50 -0500
+
+    Implement intelligent DNS cache prefetching with background refresh
+
+commit b166e03d8e16928b8e4f696cde2a6d78141a473c
+Author:     aayu3hi <aayushikadam13@gmail.com>
+AuthorDate: 2026-11-28 20:11:10 -0500
+Commit:     aayu3hi <aayushikadam13@gmail.com>
+CommitDate: 2026-11-28 20:11:10 -0500
+
+    Add bounded LRU cache documentation
+
+commit 19b02bc14e3e5ff287b0491e2de2ce6622b3f379
+Author:     aayu3hi <aayushikadam13@gmail.com>
+AuthorDate: 2026-11-28 19:58:05 -0500
+Commit:     aayu3hi <aayushikadam13@gmail.com>
+CommitDate: 2026-11-28 19:58:28 -0500
+
+    Add bounded LRU cache with eviction
+
+commit ce3d6bbf66571fef18a9e6cfa777b088768f6c92
+Author:     Jhanavi_Lingamneni <167518980+JhanaviLingameneni@users.noreply.github.com>
+AuthorDate: 2026-11-28 17:35:07 -0500
+Commit:     GitHub <noreply@github.com>
+CommitDate: 2026-11-28 17:35:07 -0500
+
+    Add files via upload
+
+commit 999e1ee1afafe2cdcc63bab34e38184e1a9edad9
+Author:     Jhanavi Lingamneni <jhanavi220@gmail.com>
+AuthorDate: 2026-11-28 17:32:37 -0500
+Commit:     Jhanavi Lingamneni <jhanavi220@gmail.com>
+CommitDate: 2026-11-28 17:32:37 -0500
+
+    Add request coalescing (cache stampede prevention) - Member 1
+
+commit db62e398890a70b4b611d50c1471250763515a1d
+Author:     sadhvi koli <sadhvikoli@sadhvis-MacBook-Air.local>
+AuthorDate: 2026-11-28 12:57:27 -0500
+Commit:     sadhvi koli <sadhvikoli@sadhvis-MacBook-Air.local>
+CommitDate: 2026-11-28 12:57:27 -0500
+
+    Add Member 3 individual contribution report with experimental results
+
+commit 22fea51a3ebbf6c558363f1780c6e40992a7393f
+Author:     sadhvi koli <sadhvikoli@sadhvis-MacBook-Air.local>
+AuthorDate: 2026-11-28 12:44:32 -0500
+Commit:     sadhvi koli <sadhvikoli@sadhvis-MacBook-Air.local>
+CommitDate: 2026-11-28 12:44:32 -0500
+
+    Add automated performance visualization with seven benchmark figures
+
+commit 5fa88d88ca52d6b4811be834ae4abe840e86654d
+Author:     sadhvi koli <sadhvikoli@sadhvis-MacBook-Air.local>
+AuthorDate: 2026-11-28 12:41:59 -0500
+Commit:     sadhvi koli <sadhvikoli@sadhvis-MacBook-Air.local>
+CommitDate: 2026-11-28 12:41:59 -0500
+
+    Add controlled DNS TTL expiration and cache refresh benchmark
+
+commit bf7a2b10659b5b9a730b23a342d83343aec1412d
+Author:     sadhvi koli <sadhvikoli@sadhvis-MacBook-Air.local>
+AuthorDate: 2026-11-28 12:40:17 -0500
+Commit:     sadhvi koli <sadhvikoli@sadhvis-MacBook-Air.local>
+CommitDate: 2026-11-28 12:40:17 -0500
+
+    Add concurrent DNS load benchmark with 6000 queries and scalability analysis
+
+commit ed941c9c07dd681b077464dca741cc6fe9e4578a
+Author:     sadhvi koli <sadhvikoli@sadhvis-MacBook-Air.local>
+AuthorDate: 2026-11-28 12:38:44 -0500
+Commit:     sadhvi koli <sadhvikoli@sadhvis-MacBook-Air.local>
+CommitDate: 2026-11-28 12:38:44 -0500
+
+    Implement DNS cache performance benchmark with latency statistics and CSV results
+
+commit 94ba1b4795b5409c4abb58971b20f6e97f67e882
+Author:     sadhvi koli <sadhvikoli@sadhvis-MacBook-Air.local>
+AuthorDate: 2026-11-28 12:36:47 -0500
+Commit:     sadhvi koli <sadhvikoli@sadhvis-MacBook-Air.local>
+CommitDate: 2026-11-28 12:36:47 -0500
+
+    Add end-to-end DNS integration tests for caching, TTL and concurrency
+
+commit 62613b4f3018616facf429cda2d7209b3509764e
+Author:     sadhvi koli <sadhvikoli@sadhvis-MacBook-Air.local>
+AuthorDate: 2026-11-28 12:33:23 -0500
+Commit:     sadhvi koli <sadhvikoli@sadhvis-MacBook-Air.local>
+CommitDate: 2026-11-28 12:33:23 -0500
+
+    Implement UDP DNS client with response validation and latency measurement
+
+commit bb5c4041cab977e3e913bac65e3f347150de4711
+Author:     aayu3hi <aayushikadam13@gmail.com>
+AuthorDate: 2026-11-28 11:26:17 -0500
+Commit:     aayu3hi <aayushikadam13@gmail.com>
+CommitDate: 2026-11-28 11:26:17 -0500
+
+    Add resolver code documentation
+
+commit 62094da976aab625a0ea49eeea5521793ede1303
+Author:     aayu3hi <aayushikadam13@gmail.com>
+AuthorDate: 2026-11-28 11:15:19 -0500
+Commit:     aayu3hi <aayushikadam13@gmail.com>
+CommitDate: 2026-11-28 11:15:19 -0500
+
+    Implement DNS resolver with intelligent caching
+
+commit b2b5232343265db78ec565b68219d7370b24ac1e
+Author:     Jhanavi_Lingamneni <167518980+JhanaviLingameneni@users.noreply.github.com>
+AuthorDate: 2026-11-24 08:48:43 -0500
+Commit:     GitHub <noreply@github.com>
+CommitDate: 2026-11-24 08:48:43 -0500
+
+    Add files via upload
+
+commit fbc2fcb40c1c056b04291d894cf132f810a79539
+Author:     Jhanavi_Lingamneni <167518980+JhanaviLingameneni@users.noreply.github.com>
+AuthorDate: 2026-11-24 08:46:29 -0500
+Commit:     GitHub <noreply@github.com>
+CommitDate: 2026-11-24 08:46:29 -0500
+
+    Delete venv directory
+
+commit 64f7e8ca90745cd27a9d68f777be47940e1a383e
+Author:     Jhanavi_Lingamneni <167518980+JhanaviLingameneni@users.noreply.github.com>
+AuthorDate: 2026-11-24 08:45:02 -0500
+Commit:     GitHub <noreply@github.com>
+CommitDate: 2026-11-24 08:45:02 -0500
+
+    Create README.md
+
+commit 3f82af5ceff3840a1cb8f40779fd281531cfc54a
+Author:     Jhanavi_Lingamneni <167518980+JhanaviLingameneni@users.noreply.github.com>
+AuthorDate: 2026-11-24 08:44:35 -0500
+Commit:     GitHub <noreply@github.com>
+CommitDate: 2026-11-24 08:44:35 -0500
+
+    Create README.md
+
+commit e89649375f25e8560e56aa41a0d4b2f93545b289
+Author:     Jhanavi_Lingamneni <167518980+JhanaviLingameneni@users.noreply.github.com>
+AuthorDate: 2026-11-24 08:44:10 -0500
+Commit:     GitHub <noreply@github.com>
+CommitDate: 2026-11-24 08:44:10 -0500
+
+    Create README.md
+
+commit 5c12f900c4cd7f963cfef366f816604856675825
+Author:     Jhanavi_Lingamneni <167518980+JhanaviLingameneni@users.noreply.github.com>
+AuthorDate: 2026-11-24 08:43:19 -0500
+Commit:     GitHub <noreply@github.com>
+CommitDate: 2026-11-24 08:43:19 -0500
+
+    Add files via upload
+
+commit b86e8350aeb6fd46554e18cfd7c4a1e350c02b80
+Author:     Jhanavi_Lingamneni <167518980+JhanaviLingameneni@users.noreply.github.com>
+AuthorDate: 2026-11-24 08:42:50 -0500
+Commit:     GitHub <noreply@github.com>
+CommitDate: 2026-11-24 08:42:50 -0500
+
+    Create README.md
+
+commit e63861a75b35bef0f19559c268fd80b769f94e89
+Author:     Jhanavi_Lingamneni <167518980+JhanaviLingameneni@users.noreply.github.com>
+AuthorDate: 2026-11-24 08:41:59 -0500
+Commit:     GitHub <noreply@github.com>
+CommitDate: 2026-11-24 08:41:59 -0500
+
+    Delete tests/README.md
+
+commit 19c03a76be0b36e99dd7514c279c595340af2a77
+Author:     Jhanavi_Lingamneni <167518980+JhanaviLingameneni@users.noreply.github.com>
+AuthorDate: 2026-11-24 08:41:42 -0500
+Commit:     GitHub <noreply@github.com>
+CommitDate: 2026-11-24 08:41:42 -0500
+
+    Add files via upload
+
+commit ecc8351878823175c4503cb169cbdb2916538355
+Author:     Jhanavi_Lingamneni <167518980+JhanaviLingameneni@users.noreply.github.com>
+AuthorDate: 2026-11-24 08:41:05 -0500
+Commit:     GitHub <noreply@github.com>
+CommitDate: 2026-11-24 08:41:05 -0500
+
+    Create README.md
+
+commit 68ba4fb9d237cc148de4f4fa663466ed7299b9dd
+Author:     Jhanavi_Lingamneni <167518980+JhanaviLingameneni@users.noreply.github.com>
+AuthorDate: 2026-11-24 08:40:32 -0500
+Commit:     GitHub <noreply@github.com>
+CommitDate: 2026-11-24 08:40:32 -0500
+
+    Delete server/README.md
+
+commit 3a2b06823b2b6b7da3dcae60d458bd74bc00fec2
+Author:     Jhanavi_Lingamneni <167518980+JhanaviLingameneni@users.noreply.github.com>
+AuthorDate: 2026-11-24 08:40:05 -0500
+Commit:     GitHub <noreply@github.com>
+CommitDate: 2026-11-24 08:40:05 -0500
+
+    Add files via upload
+
+commit 38f1b9c10c1883f0f618ad0882989c0f37d209e7
+Author:     Jhanavi_Lingamneni <167518980+JhanaviLingameneni@users.noreply.github.com>
+AuthorDate: 2026-11-24 08:39:41 -0500
+Commit:     GitHub <noreply@github.com>
+CommitDate: 2026-11-24 08:39:41 -0500
+
+    Create README.md
+
+commit da4c41e0540babda33a16cb587fffe88284403fd
+Author:     Jhanavi_Lingamneni <167518980+JhanaviLingameneni@users.noreply.github.com>
+AuthorDate: 2026-11-23 19:02:06 -0500
+Commit:     GitHub <noreply@github.com>
+CommitDate: 2026-11-23 19:02:06 -0500
+
+    Delete server
+
+commit 98ba077c9a2c08d095af0feda978277ae03280cb
+Author:     Jhanavi_Lingamneni <167518980+JhanaviLingameneni@users.noreply.github.com>
+AuthorDate: 2026-11-23 19:00:56 -0500
+Commit:     GitHub <noreply@github.com>
+CommitDate: 2026-11-23 19:00:56 -0500
+
+    Create server
+
+commit a6c7561832bb9c8b3f40b5cee7223623d85b8df9
+Author:     Jhanavi_Lingamneni <167518980+JhanaviLingameneni@users.noreply.github.com>
+AuthorDate: 2026-11-23 19:00:15 -0500
+Commit:     GitHub <noreply@github.com>
+CommitDate: 2026-11-23 19:00:15 -0500
+
+    Add files via upload
+
+commit 272ca62ea0b1016babdb3cb48980fa142e70ce11
+Author:     Jhanavi_Lingamneni <167518980+JhanaviLingameneni@users.noreply.github.com>
+AuthorDate: 2026-11-23 18:26:39 -0500
+Commit:     GitHub <noreply@github.com>
+CommitDate: 2026-11-23 18:26:39 -0500
+
+    Initial commit
