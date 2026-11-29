@@ -1,5 +1,6 @@
 
 import socket
+import threading
 
 import dns.flags
 import dns.message
@@ -9,6 +10,7 @@ import dns.rdatatype
 
 from resolver.dns_cache import DNSCache
 from resolver.prefetcher import DNSPrefetcher
+from resolver.request_coalescer import RequestCoalescer
 
 
 class DNSResolver:
@@ -21,11 +23,20 @@ class DNSResolver:
         prefetch_min_hits=5,
         prefetch_threshold=0.20,
         prefetch_workers=2,
+        coalesce=True,
     ):
         self.upstream_host = upstream_host
         self.upstream_port = upstream_port
         self.timeout = timeout
         self.cache = DNSCache()
+
+        # Request coalescing for concurrent foreground cache misses.
+        self.coalesce = coalesce
+        self.coalescer = RequestCoalescer(
+            wait_timeout=timeout + 1.0
+        )
+        self._upstream_queries = 0
+        self._counter_lock = threading.Lock()
 
         self.prefetcher = (
             DNSPrefetcher(
@@ -93,15 +104,47 @@ class DNSResolver:
 
             return cached_response
 
+        if not self.coalesce:
+            return self._fetch_and_cache(query, request, key)
+
+        response, is_leader = self.coalescer.run(
+            key,
+            lambda: self._fetch_and_cache(
+                query, request, key, recheck=True
+            ),
+        )
+
+        if is_leader:
+            return response
+
+        return self._rewrite_for_request(response, request)
+
+    def _fetch_and_cache(self, query, request, key, recheck=False):
+        """Resolve a foreground miss and cache eligible answers."""
+        if recheck:
+            metadata = self.cache.get_metadata(key)
+            if metadata is not None:
+                cached = self.cache.get(key, request.id)
+                if cached is not None:
+                    return self._rewrite_for_request(cached, request)
+
         response = self._query_upstream(query, request)
-
-        # Store eligible responses in the cache.
         self.cache.put(key, response)
-
         return response
+
+    @staticmethod
+    def _rewrite_for_request(response_bytes, request):
+        """Preserve each client's transaction ID and question."""
+        response = dns.message.from_wire(response_bytes)
+        response.id = request.id
+        response.question = list(request.question)
+        return response.to_wire()
 
     def _query_upstream(self, query, request):
         """Send a DNS query upstream and validate its response."""
+
+        with self._counter_lock:
+            self._upstream_queries += 1
 
         # Forward the query to the upstream DNS server.
         try:
@@ -180,6 +223,11 @@ class DNSResolver:
     def stats(self):
         """Return cache statistics."""
         stats = self.cache.stats()
+
+        with self._counter_lock:
+            stats["upstream_queries"] = self._upstream_queries
+
+        stats.update(self.coalescer.stats())
 
         if self.prefetcher is not None:
             stats.update(self.prefetcher.stats())

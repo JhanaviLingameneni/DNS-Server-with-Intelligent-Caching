@@ -12,6 +12,22 @@ benchmarks.cache\_benchmark module
    :show-inheritance:
    :undoc-members:
 
+benchmarks.coalescing\_benchmark module
+---------------------------------------
+
+.. automodule:: benchmarks.coalescing_benchmark
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
+benchmarks.generate\_coalescing\_graphs module
+----------------------------------------------
+
+.. automodule:: benchmarks.generate_coalescing_graphs
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
 benchmarks.generate\_graphs module
 ----------------------------------
 

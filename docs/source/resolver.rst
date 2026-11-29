@@ -28,6 +28,14 @@ resolver.prefetcher module
    :show-inheritance:
    :undoc-members:
 
+resolver.request\_coalescer module
+----------------------------------
+
+.. automodule:: resolver.request_coalescer
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
 Module contents
 ---------------
 
