@@ -1,0 +1,3 @@
+mode,total_queries,successful_queries,success_rate_pct,average_latency_ms,median_latency_ms,p95_latency_ms,p99_latency_ms,max_latency_ms,cache_hits,cache_misses,cache_hit_ratio_pct,expiration_related_misses,upstream_requests,prefetch_scheduled,prefetch_success,prefetch_failed
+traditional,150,150,100.0,6.539352239942673,2.3502919998463767,3.3063688998026923,109.90008392037453,110.20712499976071,144,6,96.0,5,6,0,0,0
+prefetch,150,150,100.0,2.381256653316086,1.6825629995764757,2.217310049718435,2.694836420032513,105.58879200016236,149,1,99.33333333333333,0,8,7,7,0
