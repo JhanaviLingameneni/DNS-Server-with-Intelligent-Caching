@@ -9,19 +9,11 @@ import matplotlib.pyplot as plt
 RESULTS = Path("results")
 FIGURES = RESULTS / "figures"
 
-FIGURES.mkdir(parents=True, exist_ok=True)
 
 COLORS = ["#64748b", "#2563eb"]
 LABELS = ["Traditional", "Prefetching"]
 
-plt.rcParams.update({
-    "font.size": 11,
-    "axes.titlesize": 13,
-    "axes.labelsize": 11,
-    "figure.dpi": 150,
-    "axes.spines.top": False,
-    "axes.spines.right": False,
-})
+
 
 
 def read_csv(filename):
@@ -29,14 +21,7 @@ def read_csv(filename):
         return list(csv.DictReader(file))
 
 
-summary = {
-    row["mode"]: row
-    for row in read_csv("prefetch_benchmark_summary.csv")
-}
 
-raw = read_csv("prefetch_benchmark_raw.csv")
-
-modes = ["traditional", "prefetch"]
 
 
 def values(metric):
@@ -104,165 +89,194 @@ def grouped_bar(metrics, names, title, ylabel, filename,
     save(fig, filename)
 
 
-# Figure 08: Average and median latency
+def main():
+    """Generate all six prefetch performance figures."""
 
-grouped_bar(
-    ["average_latency_ms", "median_latency_ms"],
-    ["Average", "Median"],
-    "Client Response Latency Comparison",
-    "Latency (ms)",
-    "08_prefetch_average_latency",
-)
+    global summary, raw, modes
 
+    FIGURES.mkdir(parents=True, exist_ok=True)
 
-# Figure 09: Tail latency
+    plt.rcParams.update({
+        "font.size": 11,
+        "axes.titlesize": 13,
+        "axes.labelsize": 11,
+        "figure.dpi": 150,
+        "axes.spines.top": False,
+        "axes.spines.right": False,
+    })
 
-grouped_bar(
-    ["p95_latency_ms", "p99_latency_ms"],
-    ["P95", "P99"],
-    "Tail Latency Comparison",
-    "Latency (ms)",
-    "09_prefetch_tail_latency",
-)
+    summary = {
+        row["mode"]: row
+        for row in read_csv("prefetch_benchmark_summary.csv")
+    }
 
+    raw = read_csv("prefetch_benchmark_raw.csv")
 
-# Figure 10: Latency over time
+    modes = ["traditional", "prefetch"]
 
-fig, ax = plt.subplots(figsize=(11, 5))
+    # Figure 08: Average and median latency
 
-for i, mode in enumerate(modes):
-    rows = [
-        row for row in raw
-        if row["mode"] == mode
-        and row["success"] == "1"
-    ]
-
-    times = [
-        float(row["elapsed_seconds"])
-        for row in rows
-    ]
-
-    latencies = [
-        float(row["latency_ms"])
-        for row in rows
-    ]
-
-    ax.plot(
-        times,
-        latencies,
-        label=LABELS[i],
-        color=COLORS[i],
-        linewidth=1.2,
-        alpha=0.85,
+    grouped_bar(
+        ["average_latency_ms", "median_latency_ms"],
+        ["Average", "Median"],
+        "Client Response Latency Comparison",
+        "Latency (ms)",
+        "08_prefetch_average_latency",
     )
 
-ax.set_title("DNS Response Latency Over Time")
-ax.set_xlabel("Elapsed time (seconds)")
-ax.set_ylabel("Response latency (ms)")
-ax.legend()
-ax.grid(alpha=0.2)
 
-save(fig, "10_prefetch_latency_timeline")
+    # Figure 09: Tail latency
 
-
-# Figure 11: Cache hit ratio
-
-fig, ax = plt.subplots(figsize=(7, 5))
-
-bars = ax.bar(
-    LABELS,
-    values("cache_hit_ratio_pct"),
-    color=COLORS,
-    width=0.5,
-)
-
-ax.bar_label(bars, fmt="%.2f%%", padding=4)
-
-ax.set_ylim(0, 110)
-ax.set_ylabel("Cache hit ratio (%)")
-ax.set_title("Cache Hit Ratio Comparison")
-ax.grid(axis="y", alpha=0.2)
-ax.set_axisbelow(True)
-
-save(fig, "11_prefetch_hit_ratio")
+    grouped_bar(
+        ["p95_latency_ms", "p99_latency_ms"],
+        ["P95", "P99"],
+        "Tail Latency Comparison",
+        "Latency (ms)",
+        "09_prefetch_tail_latency",
+    )
 
 
-# Figure 12: Upstream request distribution
+    # Figure 10: Latency over time
 
-fig, ax = plt.subplots(figsize=(8, 5))
+    fig, ax = plt.subplots(figsize=(11, 5))
 
-background = values("prefetch_success")
+    for i, mode in enumerate(modes):
+        rows = [
+            row for row in raw
+            if row["mode"] == mode
+            and row["success"] == "1"
+        ]
 
-foreground = [
-    total - bg
-    for total, bg in zip(
-        values("upstream_requests"),
+        times = [
+            float(row["elapsed_seconds"])
+            for row in rows
+        ]
+
+        latencies = [
+            float(row["latency_ms"])
+            for row in rows
+        ]
+
+        ax.plot(
+            times,
+            latencies,
+            label=LABELS[i],
+            color=COLORS[i],
+            linewidth=1.2,
+            alpha=0.85,
+        )
+
+    ax.set_title("DNS Response Latency Over Time")
+    ax.set_xlabel("Elapsed time (seconds)")
+    ax.set_ylabel("Response latency (ms)")
+    ax.legend()
+    ax.grid(alpha=0.2)
+
+    save(fig, "10_prefetch_latency_timeline")
+
+
+    # Figure 11: Cache hit ratio
+
+    fig, ax = plt.subplots(figsize=(7, 5))
+
+    bars = ax.bar(
+        LABELS,
+        values("cache_hit_ratio_pct"),
+        color=COLORS,
+        width=0.5,
+    )
+
+    ax.bar_label(bars, fmt="%.2f%%", padding=4)
+
+    ax.set_ylim(0, 110)
+    ax.set_ylabel("Cache hit ratio (%)")
+    ax.set_title("Cache Hit Ratio Comparison")
+    ax.grid(axis="y", alpha=0.2)
+    ax.set_axisbelow(True)
+
+    save(fig, "11_prefetch_hit_ratio")
+
+
+    # Figure 12: Upstream request distribution
+
+    fig, ax = plt.subplots(figsize=(8, 5))
+
+    background = values("prefetch_success")
+
+    foreground = [
+        total - bg
+        for total, bg in zip(
+            values("upstream_requests"),
+            background,
+        )
+    ]
+
+    bars1 = ax.bar(
+        LABELS,
+        foreground,
+        label="Foreground requests",
+        color=COLORS[0],
+        width=0.5,
+    )
+
+    bars2 = ax.bar(
+        LABELS,
         background,
-    )
-]
-
-bars1 = ax.bar(
-    LABELS,
-    foreground,
-    label="Foreground requests",
-    color=COLORS[0],
-    width=0.5,
-)
-
-bars2 = ax.bar(
-    LABELS,
-    background,
-    bottom=foreground,
-    label="Background refreshes",
-    color=COLORS[1],
-    width=0.5,
-)
-
-ax.bar_label(
-    bars1,
-    labels=[str(int(v)) for v in foreground],
-    label_type="center",
-    color="white",
-)
-
-ax.bar_label(
-    bars2,
-    labels=[
-        str(int(v)) if v else ""
-        for v in background
-    ],
-    label_type="center",
-    color="white",
-)
-
-for i, total in enumerate(values("upstream_requests")):
-    ax.text(
-        i,
-        total + 0.15,
-        f"Total: {int(total)}",
-        ha="center",
+        bottom=foreground,
+        label="Background refreshes",
+        color=COLORS[1],
+        width=0.5,
     )
 
-ax.set_ylim(0, 10)
-ax.set_title("Upstream DNS Request Distribution")
-ax.set_ylabel("Number of requests")
-ax.legend()
-ax.grid(axis="y", alpha=0.2)
-ax.set_axisbelow(True)
+    ax.bar_label(
+        bars1,
+        labels=[str(int(v)) for v in foreground],
+        label_type="center",
+        color="white",
+    )
 
-save(fig, "12_prefetch_upstream_requests")
+    ax.bar_label(
+        bars2,
+        labels=[
+            str(int(v)) if v else ""
+            for v in background
+        ],
+        label_type="center",
+        color="white",
+    )
+
+    for i, total in enumerate(values("upstream_requests")):
+        ax.text(
+            i,
+            total + 0.15,
+            f"Total: {int(total)}",
+            ha="center",
+        )
+
+    ax.set_ylim(0, 10)
+    ax.set_title("Upstream DNS Request Distribution")
+    ax.set_ylabel("Number of requests")
+    ax.legend()
+    ax.grid(axis="y", alpha=0.2)
+    ax.set_axisbelow(True)
+
+    save(fig, "12_prefetch_upstream_requests")
 
 
-# Figure 13: Cache misses
+    # Figure 13: Cache misses
 
-grouped_bar(
-    ["cache_misses", "expiration_related_misses"],
-    ["Total misses", "Expiration misses"],
-    "Cache Miss Comparison",
-    "Number of cache misses",
-    "13_prefetch_cache_misses",
-    decimals=0,
-)
+    grouped_bar(
+        ["cache_misses", "expiration_related_misses"],
+        ["Total misses", "Expiration misses"],
+        "Cache Miss Comparison",
+        "Number of cache misses",
+        "13_prefetch_cache_misses",
+        decimals=0,
+    )
 
 
-print("\nAll six prefetching graphs generated successfully.")
+    print("\nAll six prefetching graphs generated successfully.")
+
+
+if __name__ == "__main__":
+    main()
