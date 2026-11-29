@@ -8,6 +8,7 @@ import dns.rdataclass
 import dns.rdatatype
 
 from resolver.dns_cache import DNSCache
+from resolver.prefetcher import DNSPrefetcher
 
 
 class DNSResolver:
@@ -16,11 +17,25 @@ class DNSResolver:
         upstream_host="8.8.8.8",
         upstream_port=53,
         timeout=2.0,
+        prefetch_enabled=False,
+        prefetch_min_hits=5,
+        prefetch_threshold=0.20,
+        prefetch_workers=2,
     ):
         self.upstream_host = upstream_host
         self.upstream_port = upstream_port
         self.timeout = timeout
         self.cache = DNSCache()
+
+        self.prefetcher = (
+            DNSPrefetcher(
+                min_hits=prefetch_min_hits,
+                ttl_threshold=prefetch_threshold,
+                workers=prefetch_workers,
+            )
+            if prefetch_enabled
+            else None
+        )
 
     def resolve(self, query: bytes) -> bytes:
         """Resolve a DNS query using the cache or upstream DNS server."""
@@ -62,7 +77,31 @@ class DNSResolver:
         cached_response = self.cache.get(key, request.id)
 
         if cached_response is not None:
+            if self.prefetcher is not None:
+                metadata = self.cache.get_metadata(key)
+
+                if metadata is not None:
+                    self.prefetcher.observe(
+                        key,
+                        metadata["remaining_ttl"],
+                        metadata["original_ttl"],
+                        lambda: self._refresh_cached_record(
+                            key,
+                            metadata["stored_at"],
+                        ),
+                    )
+
             return cached_response
+
+        response = self._query_upstream(query, request)
+
+        # Store eligible responses in the cache.
+        self.cache.put(key, response)
+
+        return response
+
+    def _query_upstream(self, query, request):
+        """Send a DNS query upstream and validate its response."""
 
         # Forward the query to the upstream DNS server.
         try:
@@ -107,11 +146,47 @@ class DNSResolver:
         if answer.flags & dns.flags.TC:
             raise ValueError("Upstream response was truncated")
 
-        # Store eligible responses in the cache.
-        self.cache.put(key, response)
-
         return response
+
+    def _refresh_cached_record(self, key, expected_stored_at):
+        """Fetch a fresh DNS response in a background worker."""
+        metadata = self.cache.get_metadata(key)
+
+        if metadata is None:
+            return False
+
+        if metadata["stored_at"] != expected_stored_at:
+            return False
+
+        name, rdtype, rdclass = key
+
+        request = dns.message.make_query(
+            name,
+            rdtype,
+            rdclass,
+        )
+
+        response = self._query_upstream(
+            request.to_wire(),
+            request,
+        )
+
+        return self.cache.refresh_if_current(
+            key,
+            response,
+            expected_stored_at,
+        )
 
     def stats(self):
         """Return cache statistics."""
-        return self.cache.stats()
+        stats = self.cache.stats()
+
+        if self.prefetcher is not None:
+            stats.update(self.prefetcher.stats())
+
+        return stats
+
+    def close(self):
+        """Shut down background prefetch workers."""
+        if self.prefetcher is not None:
+            self.prefetcher.close()

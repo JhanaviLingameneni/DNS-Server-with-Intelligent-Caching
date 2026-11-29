@@ -115,6 +115,65 @@ class DNSCache:
             # Invalid or uncacheable responses are simply not stored.
             return
 
+    def get_metadata(self, key):
+        """Return TTL metadata without changing LRU order or counters."""
+        with self._lock:
+            entry = self._cache.get(key)
+
+            if entry is None:
+                return None
+
+            _, stored_at, original_ttl = entry
+
+            elapsed = time.monotonic() - stored_at
+            remaining_ttl = original_ttl - elapsed
+
+            if remaining_ttl <= 0:
+                return None
+
+            return {
+                "original_ttl": original_ttl,
+                "remaining_ttl": remaining_ttl,
+                "elapsed": elapsed,
+                "stored_at": stored_at,
+            }
+
+    def refresh_if_current(self, key, response_bytes, expected_stored_at):
+        """Refresh an entry only if it has not been replaced or evicted."""
+        try:
+            response = dns.message.from_wire(response_bytes)
+
+            if response.rcode() != dns.rcode.NOERROR:
+                return False
+
+            if not response.answer:
+                return False
+
+            original_ttl = min(rrset.ttl for rrset in response.answer)
+
+            if original_ttl <= 0:
+                return False
+
+            with self._lock:
+                current = self._cache.get(key)
+
+                if current is None:
+                    return False
+
+                if current[1] != expected_stored_at:
+                    return False
+
+                self._cache[key] = (
+                    response_bytes,
+                    time.monotonic(),
+                    original_ttl,
+                )
+
+                return True
+
+        except Exception:
+            return False
+
     def stats(self):
         """Return cache statistics."""
         with self._lock:

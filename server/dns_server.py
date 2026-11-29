@@ -100,17 +100,38 @@ class DNSServer:
         self._running.clear()
         if self.sock:
             self.sock.close()
-        self.pool.shutdown(wait=False)
+        self.pool.shutdown(wait=True)
+
+        close_resolver = getattr(self.resolver, "close", None)
+
+        if callable(close_resolver):
+            close_resolver()
 
 
-def load_resolver(use_mock: bool, upstream: str, timeout: float):
+def load_resolver(
+    use_mock: bool,
+    upstream: str,
+    timeout: float,
+    prefetch_enabled=False,
+    prefetch_min_hits=5,
+    prefetch_threshold=0.20,
+    prefetch_workers=2,
+):
     if use_mock:
         from server.mock_resolver import MockResolver
         return MockResolver()
     # Real resolver from Member 2. Adjust the constructor once their API is final.
     from resolver.dns_forwarder import DNSResolver
     host, _, port = upstream.partition(":")
-    return DNSResolver(upstream_host=host, upstream_port=int(port or 53), timeout=timeout)
+    return DNSResolver(
+        upstream_host=host,
+        upstream_port=int(port or 53),
+        timeout=timeout,
+        prefetch_enabled=prefetch_enabled,
+        prefetch_min_hits=prefetch_min_hits,
+        prefetch_threshold=prefetch_threshold,
+        prefetch_workers=prefetch_workers,
+    )
 
 
 def main():
@@ -121,13 +142,32 @@ def main():
     p.add_argument("--timeout", type=float, default=2.0)
     p.add_argument("--workers", type=int, default=8)
     p.add_argument("--mock", action="store_true", help="use the mock resolver")
+    p.add_argument(
+        "--prefetch",
+        action="store_true",
+        help="enable intelligent DNS cache prefetching",
+    )
+    p.add_argument("--prefetch-min-hits", type=int, default=5)
+    p.add_argument("--prefetch-threshold", type=float, default=0.20)
+    p.add_argument("--prefetch-workers", type=int, default=2)
     p.add_argument("-v", "--verbose", action="store_true")
     args = p.parse_args()
 
     logging.basicConfig(level=logging.DEBUG if args.verbose else logging.INFO,
                         format="%(asctime)s %(levelname)s %(message)s")
-    server = DNSServer(load_resolver(args.mock, args.upstream, args.timeout),
-                       args.host, args.port, args.workers)
+    resolver = load_resolver(
+        args.mock,
+        args.upstream,
+        args.timeout,
+        prefetch_enabled=args.prefetch,
+        prefetch_min_hits=args.prefetch_min_hits,
+        prefetch_threshold=args.prefetch_threshold,
+        prefetch_workers=args.prefetch_workers,
+    )
+
+    server = DNSServer(
+        resolver, args.host, args.port, args.workers
+    )
     server.start()
     try:
         server.serve_forever()
