@@ -98,7 +98,7 @@ class DNSResolver:
                         metadata["original_ttl"],
                         lambda: self._refresh_cached_record(
                             key,
-                            metadata["stored_at"],
+                            metadata["generation"],
                         ),
                     )
 
@@ -191,14 +191,14 @@ class DNSResolver:
 
         return response
 
-    def _refresh_cached_record(self, key, expected_stored_at):
+    def _refresh_cached_record(self, key, expected_generation):
         """Fetch a fresh DNS response in a background worker."""
         metadata = self.cache.get_metadata(key)
 
         if metadata is None:
             return False
 
-        if metadata["stored_at"] != expected_stored_at:
+        if metadata["generation"] != expected_generation:
             return False
 
         name, rdtype, rdclass = key
@@ -217,7 +217,7 @@ class DNSResolver:
         return self.cache.refresh_if_current(
             key,
             response,
-            expected_stored_at,
+            expected_generation,
         )
 
     def stats(self):

@@ -150,7 +150,7 @@ def test_failed_refresh_preserves_cache():
             5,
             60,
             lambda: resolver._refresh_cached_record(
-                key, metadata["stored_at"]
+                key, metadata["generation"]
             ),
         ) is False
 
@@ -160,7 +160,7 @@ def test_failed_refresh_preserves_cache():
                 5,
                 60,
                 lambda: resolver._refresh_cached_record(
-                    key, metadata["stored_at"]
+                    key, metadata["generation"]
                 ),
             )
 
@@ -169,8 +169,8 @@ def test_failed_refresh_preserves_cache():
         )
 
         assert resolver.cache.get_metadata(key) == metadata or (
-            resolver.cache.get_metadata(key)["stored_at"]
-            == metadata["stored_at"]
+            resolver.cache.get_metadata(key)["generation"]
+            == metadata["generation"]
         )
 
         assert resolver.cache.get(key, 1234) is not None
@@ -192,7 +192,7 @@ def test_evicted_record_not_reinserted():
     assert not cache.refresh_if_current(
         first,
         make_response("first.test."),
-        metadata["stored_at"],
+        metadata["generation"],
     )
 
     assert cache.get_metadata(first) is None
@@ -200,7 +200,11 @@ def test_evicted_record_not_reinserted():
     assert cache.stats()["cache_entries"] == 1
 
 
-def test_newer_entry_not_overwritten():
+def test_newer_entry_not_overwritten(monkeypatch):
+    monkeypatch.setattr(
+        "resolver.dns_cache.time.monotonic",
+        lambda: 1000.0,
+    )
     cache = DNSCache()
     key = ("example.test.", 1, 1)
 
@@ -212,7 +216,7 @@ def test_newer_entry_not_overwritten():
     assert not cache.refresh_if_current(
         key,
         make_response(ttl=30),
-        old["stored_at"],
+        old["generation"],
     )
 
     assert cache.get_metadata(key)["original_ttl"] == 120

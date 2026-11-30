@@ -17,6 +17,7 @@ class DNSCache:
         self._hits = 0
         self._misses = 0
         self._evictions = 0
+        self._generation = 0
 
     def _cleanup_expired(self):
         """Remove all expired cache entries."""
@@ -24,7 +25,7 @@ class DNSCache:
 
         expired_keys = [
             key
-            for key, (_, stored_at, original_ttl) in self._cache.items()
+            for key, (_, stored_at, original_ttl, _) in self._cache.items()
             if now - stored_at >= original_ttl
         ]
 
@@ -40,7 +41,7 @@ class DNSCache:
                 self._misses += 1
                 return None
 
-            response_bytes, stored_at, original_ttl = entry
+            response_bytes, stored_at, original_ttl, _ = entry
             elapsed = time.monotonic() - stored_at
 
             if elapsed >= original_ttl:
@@ -92,13 +93,14 @@ class DNSCache:
             if original_ttl <= 0:
                 return
 
-            entry = (
-                response_bytes,
-                time.monotonic(),
-                original_ttl,
-            )
-
             with self._lock:
+                self._generation += 1
+                entry = (
+                    response_bytes,
+                    time.monotonic(),
+                    original_ttl,
+                    self._generation,
+                )
                 self._cleanup_expired()
                 # Refresh an existing entry's position.
                 if key in self._cache:
@@ -123,7 +125,7 @@ class DNSCache:
             if entry is None:
                 return None
 
-            _, stored_at, original_ttl = entry
+            _, stored_at, original_ttl, generation = entry
 
             elapsed = time.monotonic() - stored_at
             remaining_ttl = original_ttl - elapsed
@@ -136,9 +138,10 @@ class DNSCache:
                 "remaining_ttl": remaining_ttl,
                 "elapsed": elapsed,
                 "stored_at": stored_at,
+                "generation": generation,
             }
 
-    def refresh_if_current(self, key, response_bytes, expected_stored_at):
+    def refresh_if_current(self, key, response_bytes, expected_generation):
         """Refresh an entry only if it has not been replaced or evicted."""
         try:
             response = dns.message.from_wire(response_bytes)
@@ -160,13 +163,15 @@ class DNSCache:
                 if current is None:
                     return False
 
-                if current[1] != expected_stored_at:
+                if current[3] != expected_generation:
                     return False
 
+                self._generation += 1
                 self._cache[key] = (
                     response_bytes,
                     time.monotonic(),
                     original_ttl,
+                    self._generation,
                 )
 
                 return True
